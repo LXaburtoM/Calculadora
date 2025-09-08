@@ -227,11 +227,11 @@ class AlgebraCalculator:
             for j in range(n):
                 coeff = matrix[i, j]
                 if j == 0:
-                    equation += f"{coeff:8.4f}*x{j+1}"
+                    equation += f"{coeff:8.2f}*x{j+1}"
                 else:
                     sign = "+" if coeff >= 0 else "-"
-                    equation += f" {sign} {abs(coeff):7.4f}*x{j+1}"
-            equation += f" = {vector[i]:8.4f}"
+                    equation += f" {sign} {abs(coeff):7.2f}*x{j+1}"
+            equation += f" = {vector[i]:8.2f}"
             self.results_text.insert(tk.END, equation + "\n")
         
         self.results_text.insert(tk.END, "\n" + "=" * 50 + "\n")
@@ -250,7 +250,7 @@ class AlgebraCalculator:
         self.results_text.insert(tk.END, "=" * 50 + "\n")
         
         for i, val in enumerate(solution):
-            self.results_text.insert(tk.END, f"x{i+1} = {val:.4f}\n")
+            self.results_text.insert(tk.END, f"x{i+1} = {val:.2f}\n")
         
         # Verificación
         self.results_text.insert(tk.END, "\n" + "=" * 30 + "\n")
@@ -260,7 +260,7 @@ class AlgebraCalculator:
         verification = np.dot(matrix, solution)
         for i in range(n):
             self.results_text.insert(tk.END, 
-                f"Ecuación {i+1}: {verification[i]:.4f} ≈ {vector[i]:.4f} "
+                f"Ecuación {i+1}: {verification[i]:.2f} ≈ {vector[i]:.2f} "
                 f"(Error: {abs(verification[i] - vector[i]):.6f})\n")
         
         messagebox.showinfo("Éxito", "Sistema resuelto correctamente. Consulte el área de resultados para ver el proceso completo.")

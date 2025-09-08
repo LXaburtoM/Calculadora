@@ -5,11 +5,12 @@ Programa en Python para resolver sistemas de ecuaciones lineales utilizando el m
 ##  Características
 
 - **Método de Eliminación de Gauss**: Implementación completa del algoritmo con pivoteo parcial
+- **Método de Gauss-Jordan**: Reducción completa hasta matriz identidad
 - **Interfaz Gráfica**: Interfaz amigable desarrollada con Tkinter
 - **Proceso Paso a Paso**: Visualización detallada de cada iteración del algoritmo
 - **Validación de Entradas**: Verificación automática de valores numéricos
 - **Manejo de Errores**: Detección de sistemas sin solución única
-- **Resultados Precisos**: Mostrar resultados con 4 decimales de precisión
+- **Resultados Precisos**: Mostrar resultados con 2 decimales de precisión
 - **Verificación Automática**: Comprobación de la solución obtenida
 
 ##  Requisitos
@@ -31,11 +32,15 @@ Programa en Python para resolver sistemas de ecuaciones lineales utilizando el m
 
 ```
 Calculadora_de_algebra/
-├── main.py                  # Archivo principal para ejecutar
-├── calculator_gui.py        # Interfaz gráfica de usuario
-├── gauss_elimination.py     # Algoritmo de eliminación de Gauss
-├── README.md               # Este archivo
-└── requirements.txt        # Dependencias del proyecto
+├── main.py                     # Archivo principal para ejecutar
+├── calculator_gui.py           # Interfaz gráfica básica
+├── calculator_gui_mejorado.py  # Interfaz con matrices rectangulares
+├── modern_calculator_gui.py    # Interfaz moderna con Gauss & Gauss-Jordan
+├── gauss_elimination.py        # Algoritmo de eliminación de Gauss
+├── gauss_elimination_mejorado.py # Gauss para matrices rectangulares
+├── gauss_jordan.py             # Algoritmo de Gauss-Jordan
+├── README.md                   # Este archivo
+└── requirements.txt            # Dependencias del proyecto
 ```
 
 ##  Uso
@@ -117,16 +122,39 @@ El programa muestra:
 
 - **Precisión numérica**: Tolerancia de 1e-10 para comparaciones
 - **Pivoteo parcial**: Mejora la estabilidad numérica
-- **Formato de salida**: 4 decimales de precisión
+- **Formato de salida**: 2 decimales de precisión
 - **Interfaz responsiva**: Redimensionable y centrada
 - **Código modular**: Separación clara entre lógica y presentación
 
 ##  Soporte
 
 Si encuentra algún problema:
-1. Verifique que Python y NumPy estén correctamente instalados
-2. Asegúrese de que todos los archivos estén en la misma carpeta
-3. Revise que los valores ingresados sean numéricos válidos
+
+### Problemas Comunes y Soluciones:
+
+**1. El programa se cuelga en "Iniciando aplicación..."**
+- **Solución:** Use el archivo alternativo: `python main_simple.py`
+- **Causa:** Problemas con caracteres especiales (emojis) en Windows
+
+**2. Error de dependencias**
+- Verifique que Python y NumPy estén correctamente instalados
+- Ejecute: `pip install numpy`
+
+**3. Problemas de importación**
+- Asegúrese de que todos los archivos estén en la misma carpeta
+- Ejecute el diagnóstico: `python diagnostico.py`
+
+**4. Ejecución directa de interfaces**
+Si persisten problemas, ejecute directamente:
+```bash
+python calculator_gui.py                    # Interfaz básica
+python calculator_gui_mejorado.py           # Con matrices rectangulares  
+python modern_calculator_gui.py             # Interfaz moderna (Gauss & Gauss-Jordan)
+```
+
+### Archivos de Diagnóstico:
+- `diagnostico.py` - Ejecuta un diagnóstico completo del sistema
+- `main_simple.py` - Versión alternativa sin emojis
 
 ##  Notas Técnicas
 

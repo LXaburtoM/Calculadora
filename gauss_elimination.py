@@ -63,7 +63,7 @@ class GaussElimination:
                         augmented[j] = augmented[j] - factor * augmented[i]
                         
                         self.steps.append(augmented.copy())
-                        self.operations.append(f"F{j+1} = F{j+1} - ({factor:.4f}) * F{i+1}")
+                        self.operations.append(f"F{j+1} = F{j+1} - ({factor:.2f}) * F{i+1}")
             
             # Sustitución hacia atrás
             solution = np.zeros(n)
@@ -109,7 +109,7 @@ class GaussElimination:
         """
         return list(zip(self.steps, self.operations))
     
-    def format_matrix(self, matrix: np.ndarray, decimals: int = 4) -> str:
+    def format_matrix(self, matrix: np.ndarray, decimals: int = 2) -> str:
         """
         Formatea una matriz para mostrarla de manera legible.
         

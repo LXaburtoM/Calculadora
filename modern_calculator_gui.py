@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, scrolledtext, font as tkFont
 import numpy as np
 from gauss_elimination import GaussElimination
+from gauss_jordan import GaussJordan
 import math
 
 class ModernAlgebraCalculator:
@@ -11,7 +12,7 @@ class ModernAlgebraCalculator:
     
     def __init__(self, root):
         self.root = root
-        self.root.title("🧮 Calculadora de Álgebra - Eliminación de Gauss")
+        self.root.title("🧮 Calculadora de Álgebra - Gauss & Gauss-Jordan")
         self.root.geometry("1400x800")
         self.root.resizable(True, True)
         
@@ -23,6 +24,8 @@ class ModernAlgebraCalculator:
         self.matrix_entries = []
         self.vector_entries = []
         self.gauss_solver = GaussElimination()
+        self.jordan_solver = GaussJordan()
+        self.method_var = tk.StringVar(value="gauss")
         self.current_step = 0
         
         # Colores del tema
@@ -234,7 +237,7 @@ class ModernAlgebraCalculator:
         # Subtítulo
         subtitle_font = tkFont.Font(family='Segoe UI', size=12)
         subtitle_label = tk.Label(header_frame,
-                                 text="Método de Eliminación de Gauss con Pivoteo Parcial",
+                                 text="Métodos de Eliminación de Gauss y Gauss-Jordan",
                                  font=subtitle_font,
                                  bg='#ECEFF4',
                                  fg='#4C566A')
@@ -281,7 +284,37 @@ class ModernAlgebraCalculator:
                                 text="📝 Cargar Ejemplo",
                                 command=self.load_example,
                                 style='Warning.TButton')
-        example_btn.pack(side=tk.LEFT)
+        example_btn.pack(side=tk.LEFT, padx=(0, 15))
+        
+        # Separador
+        separator = tk.Frame(controls_inner, width=2, bg='#ECEFF4')
+        separator.pack(side=tk.LEFT, fill=tk.Y, padx=10)
+        
+        # Selección de método
+        method_label = tk.Label(controls_inner,
+                               text="Método:",
+                               font=('Segoe UI', 11),
+                               bg='white',
+                               fg='#2E3440')
+        method_label.pack(side=tk.LEFT, padx=(0, 10))
+        
+        # Frame para radiobuttons
+        method_frame = tk.Frame(controls_inner, bg='white')
+        method_frame.pack(side=tk.LEFT)
+        
+        # Radiobutton para Gauss
+        gauss_rb = ttk.Radiobutton(method_frame,
+                                  text="Gauss (Triangular)",
+                                  variable=self.method_var,
+                                  value="gauss")
+        gauss_rb.pack(side=tk.LEFT, padx=(0, 10))
+        
+        # Radiobutton para Gauss-Jordan
+        jordan_rb = ttk.Radiobutton(method_frame,
+                                   text="Gauss-Jordan (Identidad)",
+                                   variable=self.method_var,
+                                   value="jordan")
+        jordan_rb.pack(side=tk.LEFT)
     
     def create_input_panel(self, parent):
         """Crea el panel de entrada de datos."""
@@ -602,8 +635,15 @@ class ModernAlgebraCalculator:
                                f"Por favor, ingrese únicamente valores numéricos.")
             return
         
-        # Resolver sistema
-        solution, has_unique_solution, error_msg = self.gauss_solver.solve(matrix, vector)
+        # Resolver sistema usando el método seleccionado
+        if self.method_var.get() == "jordan":
+            solver = self.jordan_solver
+            method_name = "Gauss-Jordan"
+        else:
+            solver = self.gauss_solver
+            method_name = "Gauss"
+        
+        solution, has_unique_solution, error_msg = solver.solve(matrix, vector)
         
         if not has_unique_solution:
             self.status_var.set("❌ Sistema sin solución única")
@@ -612,8 +652,8 @@ class ModernAlgebraCalculator:
             return
         
         # Mostrar resultados
-        self.display_solution(matrix, vector, solution)
-        self.display_process()
+        self.display_solution(matrix, vector, solution, method_name, solver)
+        self.display_process(solver, method_name)
         
         self.status_var.set("✅ Sistema resuelto correctamente")
         
@@ -625,12 +665,13 @@ class ModernAlgebraCalculator:
                            "Sistema resuelto correctamente.\n"
                            "Consulte las pestañas de Proceso y Solución para ver los detalles.")
     
-    def display_solution(self, matrix, vector, solution):
+    def display_solution(self, matrix, vector, solution, method_name, solver):
         """Muestra la solución con formato mejorado."""
         self.solution_text.delete('1.0', tk.END)
         
         # Título principal
         self.solution_text.insert(tk.END, "🎯 SOLUCIÓN DEL SISTEMA DE ECUACIONES\n", 'title')
+        self.solution_text.insert(tk.END, f"🔧 Método: {method_name}\n", 'section_header')
         self.solution_text.insert(tk.END, "═" * 50 + "\n\n", 'separator')
         
         # Sistema original con formato matemático
@@ -642,13 +683,13 @@ class ModernAlgebraCalculator:
                 coeff = matrix[i, j]
                 if j == 0:
                     if coeff >= 0:
-                        equation += f"{coeff:8.4f}·x₁"
+                        equation += f"{coeff:8.2f}·x₁"
                     else:
-                        equation += f"{coeff:8.4f}·x₁"
+                        equation += f"{coeff:8.2f}·x₁"
                 else:
                     sign = " + " if coeff >= 0 else " - "
-                    equation += f"{sign}{abs(coeff):7.4f}·x₍{j+1}₎"
-            equation += f"  =  {vector[i]:8.4f}\n"
+                    equation += f"{sign}{abs(coeff):7.2f}·x₁{j+1}₂"
+            equation += f"  =  {vector[i]:8.2f}\n"
             self.solution_text.insert(tk.END, equation, 'equation')
         
         self.solution_text.insert(tk.END, "\n" + "─" * 50 + "\n", 'separator')
@@ -656,7 +697,7 @@ class ModernAlgebraCalculator:
         # Solución con formato destacado
         self.solution_text.insert(tk.END, "✅ Solución Encontrada:\n", 'section_header')
         for i, val in enumerate(solution):
-            solution_line = f"   x₍{i+1}₎ = {val:10.4f}\n"
+            solution_line = f"   x₁{i+1}₂ = {val:10.2f}\n"
             self.solution_text.insert(tk.END, solution_line, 'solution_value')
         
         self.solution_text.insert(tk.END, "\n" + "─" * 50 + "\n", 'separator')
@@ -669,7 +710,7 @@ class ModernAlgebraCalculator:
             error_val = abs(verification[i] - vector[i])
             max_error = max(max_error, error_val)
             status = "✅" if error_val < 1e-10 else "⚠️"
-            verify_line = f"   Ecuación {i+1}: {verification[i]:10.4f} ≈ {vector[i]:10.4f}  "
+            verify_line = f"   Ecuación {i+1}: {verification[i]:10.2f} ≈ {vector[i]:10.2f}  "
             verify_line += f"(Error: {error_val:.2e}) {status}\n"
             self.solution_text.insert(tk.END, verify_line, 'verification')
         
@@ -689,23 +730,36 @@ class ModernAlgebraCalculator:
         # Configurar tags de formato
         self.configure_solution_tags()
     
-    def display_process(self):
+    def display_process(self, solver, method_name):
         """Muestra el proceso paso a paso con formato mejorado."""
         self.process_text.delete('1.0', tk.END)
         
         # Título
-        self.process_text.insert(tk.END, "🔄 PROCESO DE ELIMINACIÓN DE GAUSS\n", 'title')
+        title = "ELIMINACIÓN DE GAUSS-JORDAN" if method_name == "Gauss-Jordan" else "ELIMINACIÓN DE GAUSS"
+        self.process_text.insert(tk.END, f"🔄 PROCESO DE {title}\n", 'title')
         self.process_text.insert(tk.END, "═" * 60 + "\n\n", 'separator')
         
-        steps = self.gauss_solver.get_steps()
+        # Información adicional para Gauss-Jordan
+        if method_name == "Gauss-Jordan":
+            info_text = "🎯 Objetivo: Reducir la matriz a forma escalonada reducida (matriz identidad)\n\n"
+            self.process_text.insert(tk.END, info_text, 'operation')
+        
+        steps = solver.get_steps()
         for i, (step_matrix, operation) in enumerate(steps):
             # Encabezado del paso
             self.process_text.insert(tk.END, f"📋 Paso {i+1}: ", 'step_header')
             self.process_text.insert(tk.END, f"{operation}\n", 'operation')
             
             # Matriz formateada
-            matrix_text = self.gauss_solver.format_matrix(step_matrix)
-            self.process_text.insert(tk.END, matrix_text + "\n\n", 'matrix')
+            matrix_text = solver.format_matrix(step_matrix)
+            self.process_text.insert(tk.END, matrix_text + "\n", 'matrix')
+            
+            # Verificar si llegamos a la matriz identidad
+            if method_name == "Gauss-Jordan" and hasattr(solver, 'is_identity_matrix'):
+                if solver.is_identity_matrix(step_matrix):
+                    self.process_text.insert(tk.END, "✨ ¡MATRIZ IDENTIDAD ALCANZADA! ✨\n", 'success')
+            
+            self.process_text.insert(tk.END, "\n", 'matrix')
         
         # Configurar tags de formato
         self.configure_process_tags()
