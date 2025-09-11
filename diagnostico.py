@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""
-Script de diagnóstico para la Calculadora de Álgebra
-Ayuda a identificar problemas de configuración o dependencias
-"""
+
 
 import sys
 import os

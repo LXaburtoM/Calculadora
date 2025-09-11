@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""
-Interfaz gráfica mejorada para resolver sistemas de ecuaciones lineales.
-Soporta matrices rectangulares (m×n) usando eliminación de Gauss.
-"""
+
 
 import tkinter as tk
 from tkinter import ttk, messagebox, scrolledtext

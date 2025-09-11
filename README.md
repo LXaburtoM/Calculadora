@@ -2,15 +2,32 @@
 
 Programa en Python para resolver sistemas de ecuaciones lineales utilizando el método de eliminación de Gauss con interfaz gráfica intuitiva.
 
-##  Características
+## 🎆 Características
 
+### 🌟 **NUEVA CALCULADORA MEJORADA (Versión 2.0)**
+- **Interfaz Completamente en Español**: Todo el código y mensajes traducidos
+- **Código Limpio**: Sin emojis en variables/funciones, solo en interfaz
+- **Análisis Completo de Gauss-Jordan**: 
+  - 📍 Detección automática de **columnas pivote**
+  - 🔄 Identificación de **variables libres** 
+  - 🎥 Clasificación: **único, infinito o inconsistente**
+  - 📈 Análisis de rangos (matriz y aumentada)
+  - 🔍 Interpretación geométrica del sistema
+- **3 Pestañas de Resultados**:
+  - 🔍 **Análisis del Sistema**: Información completa
+  - ⚡ **Proceso Paso a Paso**: Eliminación detallada  
+  - 📋 **Información Detallada**: Específica para Gauss-Jordan
+- **Soporte de Matrices Rectangulares**: Sistemas m×n (cualquier dimensión)
+- **Ejemplos Integrados**: Para diferentes tipos de sistemas
+
+### **Características Originales Mejoradas**
 - **Método de Eliminación de Gauss**: Implementación completa del algoritmo con pivoteo parcial
 - **Método de Gauss-Jordan**: Reducción completa hasta matriz identidad
 - **Interfaz Gráfica**: Interfaz amigable desarrollada con Tkinter
 - **Proceso Paso a Paso**: Visualización detallada de cada iteración del algoritmo
 - **Validación de Entradas**: Verificación automática de valores numéricos
 - **Manejo de Errores**: Detección de sistemas sin solución única
-- **Resultados Precisos**: Mostrar resultados con 2 decimales de precisión
+- **Resultados Precisos**: Mostrar resultados con 4 decimales de precisión
 - **Verificación Automática**: Comprobación de la solución obtenida
 
 ##  Requisitos
@@ -32,15 +49,19 @@ Programa en Python para resolver sistemas de ecuaciones lineales utilizando el m
 
 ```
 Calculadora_de_algebra/
-├── main.py                     # Archivo principal para ejecutar
-├── calculator_gui.py           # Interfaz gráfica básica
-├── calculator_gui_mejorado.py  # Interfaz con matrices rectangulares
-├── modern_calculator_gui.py    # Interfaz moderna con Gauss & Gauss-Jordan
-├── gauss_elimination.py        # Algoritmo de eliminación de Gauss
+├── main.py                       # Archivo principal para ejecutar
+├── 🌟 calculadora_mejorada.py      # ⭐ NUEVA: Calculadora Mejorada v2.0
+├── calculadora_unificada.py      # Sistema completo original
+├── calculator_gui.py             # Interfaz gráfica básica
+├── calculator_gui_mejorado.py    # Interfaz con matrices rectangulares
+├── modern_calculator_gui.py      # Interfaz moderna con Gauss & Gauss-Jordan
+├── gauss_elimination.py          # Algoritmo de eliminación de Gauss
 ├── gauss_elimination_mejorado.py # Gauss para matrices rectangulares
-├── gauss_jordan.py             # Algoritmo de Gauss-Jordan
-├── README.md                   # Este archivo
-└── requirements.txt            # Dependencias del proyecto
+├── gauss_jordan.py               # Algoritmo de Gauss-Jordan
+├── diagnostico.py                # Herramienta de diagnóstico
+├── prueba_gauss_jordan.py        # Demostración de funcionalidades
+├── README.md                     # Este archivo
+└── requirements.txt              # Dependencias del proyecto
 ```
 
 ##  Uso
@@ -49,6 +70,18 @@ Calculadora_de_algebra/
 
 ```bash
 python main.py
+```
+
+**Opciones disponibles:**
+1. 🌟 **NUEVA: Calculadora Mejorada** → Versión actualizada con análisis completo
+2. 🎆 **Sistema Completo Original** → Versión unificada anterior  
+3. 💎 **Interfaz Moderna** → Para sistemas cuadrados clásicos
+4. 📟 **Interfaz Clásica** → Básica y simple
+
+### Ejecutar Directamente la Calculadora Mejorada
+
+```bash
+python calculadora_mejorada.py
 ```
 
 ### Interfaz de Usuario
@@ -132,9 +165,9 @@ Si encuentra algún problema:
 
 ### Problemas Comunes y Soluciones:
 
-**1. El programa se cuelga en "Iniciando aplicación..."**
-- **Solución:** Use el archivo alternativo: `python main_simple.py`
-- **Causa:** Problemas con caracteres especiales (emojis) en Windows
+**1. El programa no inicia correctamente**
+- **Solución:** Use directamente: `python calculadora_mejorada.py`
+- **Alternativa:** Ejecute el diagnóstico: `python diagnostico.py`
 
 **2. Error de dependencias**
 - Verifique que Python y NumPy estén correctamente instalados
@@ -152,9 +185,9 @@ python calculator_gui_mejorado.py           # Con matrices rectangulares
 python modern_calculator_gui.py             # Interfaz moderna (Gauss & Gauss-Jordan)
 ```
 
-### Archivos de Diagnóstico:
+### Archivo de Diagnóstico:
 - `diagnostico.py` - Ejecuta un diagnóstico completo del sistema
-- `main_simple.py` - Versión alternativa sin emojis
+- `calculadora_mejorada.py` - Nueva calculadora principal mejorada
 
 ##  Notas Técnicas
 

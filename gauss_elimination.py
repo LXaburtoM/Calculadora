@@ -2,10 +2,7 @@ import numpy as np
 from typing import Tuple, List, Optional
 
 class GaussElimination:
-    """
-    Clase para resolver sistemas de ecuaciones lineales usando eliminación de Gauss.
-    Incluye seguimiento paso a paso del proceso de eliminación.
-    """
+    
     
     def __init__(self):
         self.steps = []  # Almacena los pasos de la eliminación

@@ -1,187 +1,252 @@
 import numpy as np
-from typing import Tuple, List, Optional
+from typing import Tuple, List, Optional, Dict, Set
 
 class GaussJordan:
     """
-    Clase para resolver sistemas de ecuaciones lineales usando eliminación de Gauss-Jordan.
-    Reduce la matriz aumentada a la forma escalonada reducida (matriz identidad).
+    Clase para resolver sistemas de ecuaciones lineales usando eliminacion de Gauss-Jordan.
+    Soporta matrices rectangulares y detecta columnas pivotes, variables libres,
+    y clasifica sistemas como unicos, infinitos o inconsistentes.
     """
     
     def __init__(self):
-        self.steps = []  # Almacena los pasos de la eliminación
-        self.operations = []  # Almacena las operaciones realizadas
+        self.pasos = []  # Almacena los pasos de la eliminacion
+        self.operaciones = []  # Almacena las operaciones realizadas
+        self.columnas_pivote = []  # Indices de columnas pivote
+        self.variables_libres = []  # Indices de variables libres
+        self.rango_matriz = 0  # Rango de la matriz de coeficientes
+        self.rango_aumentada = 0  # Rango de la matriz aumentada
+        self.tipo_sistema = ""  # Tipo de sistema: unico, infinito, inconsistente
     
-    def solve(self, matrix: np.ndarray, vector: np.ndarray) -> Tuple[Optional[np.ndarray], bool, str]:
+    def resolver(self, matriz: np.ndarray, vector: np.ndarray) -> Tuple[Optional[np.ndarray], bool, str]:
         """
-        Resuelve el sistema de ecuaciones Ax = b usando eliminación de Gauss-Jordan.
+        Resuelve el sistema de ecuaciones Ax = b usando eliminacion de Gauss-Jordan.
         
         Args:
-            matrix: Matriz de coeficientes A (n x n)
-            vector: Vector independiente b (n x 1)
+            matriz: Matriz de coeficientes A (m x n)
+            vector: Vector independiente b (m x 1)
             
         Returns:
             Tuple con:
-            - Solución del sistema (None si no tiene solución única)
-            - Boolean indicando si tiene solución única
-            - Mensaje de error si aplica
+            - Solucion del sistema (None si no existe solucion)
+            - Boolean indicando si tiene solucion unica
+            - Mensaje con informacion del sistema
         """
         try:
-            # Reiniciar pasos y operaciones
-            self.steps = []
-            self.operations = []
+            # Reiniciar todos los datos
+            self._reiniciar_datos()
             
-            # Verificar que sea matriz cuadrada
-            n = len(matrix)
-            if matrix.shape != (n, n):
-                return None, False, "Gauss-Jordan requiere matriz cuadrada"
+            # Validar dimensiones
+            m, n = matriz.shape  # m = ecuaciones, n = variables
+            if len(vector) != m:
+                return None, False, f"Dimensiones incompatibles: matriz {m}x{n}, vector {len(vector)}x1"
             
             # Crear matriz aumentada
-            augmented = np.column_stack((matrix.astype(float), vector.astype(float)))
+            aumentada = np.column_stack((matriz.astype(float), vector.astype(float)))
             
-            # Guardar matriz inicial
-            self.steps.append(augmented.copy())
-            self.operations.append("Matriz aumentada inicial:")
+            # Guardar estado inicial
+            self.pasos.append(aumentada.copy())
+            self.operaciones.append(f"Matriz aumentada inicial ({m}x{n+1})")
             
-            # FASE 1: Eliminación hacia adelante (forma triangular superior)
-            for i in range(n):
-                # Buscar pivote
-                pivot_row = self._find_pivot(augmented, i)
+            # FASE 1: Reduccion a forma escalonada reducida
+            fila_actual = 0
+            for col in range(n):  # Procesar cada columna
+                # Buscar pivote en la columna actual
+                fila_pivote = self._buscar_pivote(aumentada, fila_actual, col, m)
                 
-                if pivot_row == -1:
-                    return None, False, "Sistema sin solución única (matriz singular)"
+                if fila_pivote == -1:
+                    # No hay pivote en esta columna (variable libre)
+                    self.variables_libres.append(col)
+                    continue
                 
                 # Intercambiar filas si es necesario
-                if pivot_row != i:
-                    augmented[[i, pivot_row]] = augmented[[pivot_row, i]]
-                    self.steps.append(augmented.copy())
-                    self.operations.append(f"Intercambiar fila {i+1} con fila {pivot_row+1}")
+                if fila_pivote != fila_actual:
+                    aumentada[[fila_actual, fila_pivote]] = aumentada[[fila_pivote, fila_actual]]
+                    self.pasos.append(aumentada.copy())
+                    self.operaciones.append(f"Intercambiar fila {fila_actual+1} con fila {fila_pivote+1}")
                 
-                # Verificar si el pivote es cero
-                if abs(augmented[i, i]) < 1e-10:
-                    return None, False, "Sistema sin solución única (pivote nulo)"
+                # Registrar columna pivote
+                self.columnas_pivote.append(col)
                 
-                # Hacer que el pivote sea 1
-                if abs(augmented[i, i] - 1.0) > 1e-10:
-                    divisor = augmented[i, i]
-                    augmented[i] = augmented[i] / divisor
-                    self.steps.append(augmented.copy())
-                    self.operations.append(f"F{i+1} = F{i+1} / {divisor:.2f} (hacer pivote = 1)")
+                # Hacer el pivote igual a 1
+                pivote = aumentada[fila_actual, col]
+                if abs(pivote - 1.0) > 1e-10:
+                    aumentada[fila_actual] = aumentada[fila_actual] / pivote
+                    self.pasos.append(aumentada.copy())
+                    self.operaciones.append(f"F{fila_actual+1} = F{fila_actual+1} / {pivote:.2f}")
                 
-                # Eliminar elementos debajo del pivote
-                for j in range(i + 1, n):
-                    if abs(augmented[j, i]) > 1e-10:
-                        factor = augmented[j, i]
-                        augmented[j] = augmented[j] - factor * augmented[i]
-                        
-                        self.steps.append(augmented.copy())
-                        self.operations.append(f"F{j+1} = F{j+1} - ({factor:.2f}) * F{i+1}")
+                # Eliminar todos los otros elementos en esta columna
+                for i in range(m):
+                    if i != fila_actual and abs(aumentada[i, col]) > 1e-10:
+                        factor = aumentada[i, col]
+                        aumentada[i] = aumentada[i] - factor * aumentada[fila_actual]
+                        self.pasos.append(aumentada.copy())
+                        self.operaciones.append(f"F{i+1} = F{i+1} - ({factor:.2f}) * F{fila_actual+1}")
+                
+                fila_actual += 1
+                if fila_actual >= m:
+                    break
             
-            # FASE 2: Eliminación hacia atrás (formar matriz identidad)
-            for i in range(n - 1, -1, -1):
-                # Eliminar elementos arriba del pivote
-                for j in range(i):
-                    if abs(augmented[j, i]) > 1e-10:
-                        factor = augmented[j, i]
-                        augmented[j] = augmented[j] - factor * augmented[i]
-                        
-                        self.steps.append(augmented.copy())
-                        self.operations.append(f"F{j+1} = F{j+1} - ({factor:.2f}) * F{i+1}")
-            
-            # La solución está directamente en la última columna
-            solution = augmented[:, n]
-            
-            return solution, True, ""
+            # FASE 2: Analizar el sistema
+            return self._analizar_sistema(aumentada, m, n)
             
         except Exception as e:
-            return None, False, f"Error en el cálculo: {str(e)}"
+            return None, False, f"Error en el calculo: {str(e)}"
     
-    def _find_pivot(self, matrix: np.ndarray, col: int) -> int:
+    def _reiniciar_datos(self):
+        """Reinicia todas las variables de analisis."""
+        self.pasos = []
+        self.operaciones = []
+        self.columnas_pivote = []
+        self.variables_libres = []
+        self.rango_matriz = 0
+        self.rango_aumentada = 0
+        self.tipo_sistema = ""
+    
+    def _buscar_pivote(self, matriz: np.ndarray, fila_inicio: int, col: int, m: int) -> int:
         """
-        Encuentra la fila con el mayor elemento en valor absoluto para usar como pivote.
+        Busca la fila con el mayor elemento en valor absoluto para usar como pivote.
         
         Args:
-            matrix: Matriz aumentada
+            matriz: Matriz aumentada
+            fila_inicio: Fila donde empezar a buscar
             col: Columna donde buscar el pivote
+            m: Numero de filas
             
         Returns:
-            Índice de la fila con el mayor pivote, -1 si todos son cero
+            Indice de la fila con el mayor pivote, -1 si todos son cero
         """
-        n = len(matrix)
         max_val = 0
-        pivot_row = -1
+        fila_pivote = -1
         
-        for i in range(col, n):
-            if abs(matrix[i, col]) > max_val:
-                max_val = abs(matrix[i, col])
-                pivot_row = i
+        for i in range(fila_inicio, m):
+            if abs(matriz[i, col]) > max_val:
+                max_val = abs(matriz[i, col])
+                fila_pivote = i
         
-        return pivot_row if max_val > 1e-10 else -1
+        return fila_pivote if max_val > 1e-10 else -1
     
-    def get_steps(self) -> List[Tuple[np.ndarray, str]]:
+    def _analizar_sistema(self, aumentada: np.ndarray, m: int, n: int) -> Tuple[Optional[np.ndarray], bool, str]:
         """
-        Retorna los pasos del proceso de eliminación.
+        Analiza el sistema resuelto y clasifica el tipo de solucion.
+        
+        Args:
+            aumentada: Matriz aumentada en forma escalonada reducida
+            m: Numero de ecuaciones
+            n: Numero de variables
+            
+        Returns:
+            Tupla con solucion, es_unica, mensaje_informativo
+        """
+        # Calcular rangos
+        self.rango_matriz = len(self.columnas_pivote)
+        self.rango_aumentada = self._calcular_rango_aumentada(aumentada, m, n)
+        
+        # Completar lista de variables libres
+        for i in range(n):
+            if i not in self.columnas_pivote:
+                if i not in self.variables_libres:
+                    self.variables_libres.append(i)
+        
+        # Verificar consistencia
+        if self.rango_aumentada > self.rango_matriz:
+            self.tipo_sistema = "inconsistente"
+            mensaje = f"Sistema inconsistente (sin solucion)\n"
+            mensaje += f"Rango matriz: {self.rango_matriz}, Rango aumentada: {self.rango_aumentada}\n"
+            mensaje += f"Columnas pivote: {[c+1 for c in self.columnas_pivote]}"
+            return None, False, mensaje
+        
+        # Sistema consistente
+        if self.rango_matriz == n:
+            # Solucion unica
+            self.tipo_sistema = "unico"
+            solucion = self._extraer_solucion_unica(aumentada, n)
+            mensaje = f"Sistema con solucion unica\n"
+            mensaje += f"Rango: {self.rango_matriz}\n"
+            mensaje += f"Columnas pivote: {[c+1 for c in self.columnas_pivote]}\n"
+            mensaje += f"Variables libres: Ninguna"
+            return solucion, True, mensaje
+        else:
+            # Infinitas soluciones
+            self.tipo_sistema = "infinito"
+            solucion = self._extraer_solucion_particular(aumentada, n)
+            num_libres = len(self.variables_libres)
+            mensaje = f"Sistema con infinitas soluciones\n"
+            mensaje += f"Rango: {self.rango_matriz}\n"
+            mensaje += f"Columnas pivote: {[c+1 for c in self.columnas_pivote]}\n"
+            mensaje += f"Variables libres: {[v+1 for v in self.variables_libres]} ({num_libres} variables)"
+            return solucion, False, mensaje
+    
+    def _calcular_rango_aumentada(self, aumentada: np.ndarray, m: int, n: int) -> int:
+        """Calcula el rango de la matriz aumentada."""
+        rango = len(self.columnas_pivote)
+        
+        # Verificar si hay filas no nulas adicionales
+        for i in range(len(self.columnas_pivote), m):
+            if abs(aumentada[i, n]) > 1e-10:  # Elemento no nulo en columna aumentada
+                rango += 1
+                break
+        
+        return rango
+    
+    def _extraer_solucion_unica(self, aumentada: np.ndarray, n: int) -> np.ndarray:
+        """Extrae la solucion cuando el sistema tiene solucion unica."""
+        solucion = np.zeros(n)
+        for i, col in enumerate(self.columnas_pivote):
+            solucion[col] = aumentada[i, n]
+        return solucion
+    
+    def _extraer_solucion_particular(self, aumentada: np.ndarray, n: int) -> np.ndarray:
+        """Extrae una solucion particular (variables libres = 0)."""
+        solucion = np.zeros(n)
+        for i, col in enumerate(self.columnas_pivote):
+            solucion[col] = aumentada[i, n]
+        return solucion
+    
+    def obtener_pasos(self) -> List[Tuple[np.ndarray, str]]:
+        """
+        Retorna los pasos del proceso de eliminacion.
         
         Returns:
-            Lista de tuplas (matriz, operación)
+            Lista de tuplas (matriz, operacion)
         """
-        return list(zip(self.steps, self.operations))
+        return list(zip(self.pasos, self.operaciones))
     
-    def format_matrix(self, matrix: np.ndarray, decimals: int = 2) -> str:
+    def formatear_matriz(self, matriz: np.ndarray, decimales: int = 2) -> str:
         """
         Formatea una matriz para mostrarla de manera legible.
         
         Args:
-            matrix: Matriz a formatear
-            decimals: Número de decimales a mostrar
+            matriz: Matriz a formatear
+            decimales: Numero de decimales a mostrar
             
         Returns:
             String con la matriz formateada
         """
-        rows = []
-        for row in matrix:
-            formatted_row = []
-            for val in row[:-1]:  # Coeficientes
-                formatted_row.append(f"{val:8.{decimals}f}")
-            formatted_row.append("  |")
-            formatted_row.append(f"{row[-1]:8.{decimals}f}")  # Término independiente
-            rows.append(" ".join(formatted_row))
+        filas = []
+        for fila in matriz:
+            fila_formateada = []
+            for val in fila[:-1]:  # Coeficientes
+                fila_formateada.append(f"{val:8.{decimales}f}")
+            fila_formateada.append("  |")
+            fila_formateada.append(f"{fila[-1]:8.{decimales}f}")  # Termino independiente
+            filas.append(" ".join(fila_formateada))
         
-        return "\n".join(rows)
+        return "\n".join(filas)
     
-    def is_identity_matrix(self, matrix: np.ndarray, tolerance: float = 1e-10) -> bool:
+    def obtener_informacion_detallada(self) -> Dict[str, any]:
         """
-        Verifica si la parte izquierda de la matriz aumentada es una matriz identidad.
-        
-        Args:
-            matrix: Matriz aumentada
-            tolerance: Tolerancia para comparación numérica
-            
-        Returns:
-            True si es matriz identidad, False en caso contrario
-        """
-        n = len(matrix)
-        identity_part = matrix[:, :n]  # Solo la parte de coeficientes
-        
-        # Crear matriz identidad esperada
-        expected_identity = np.eye(n)
-        
-        # Comparar con tolerancia
-        return np.allclose(identity_part, expected_identity, atol=tolerance)
-    
-    def get_solution_directly(self) -> Optional[np.ndarray]:
-        """
-        Obtiene la solución directamente de la matriz identidad (última columna).
+        Retorna informacion detallada del analisis del sistema.
         
         Returns:
-            Vector solución si la matriz está en forma reducida, None en caso contrario
+            Diccionario con toda la informacion del sistema
         """
-        if not self.steps:
-            return None
-        
-        final_matrix = self.steps[-1]
-        
-        if self.is_identity_matrix(final_matrix):
-            n = len(final_matrix)
-            return final_matrix[:, n]  # Última columna = solución
-        
-        return None
+        return {
+            'tipo_sistema': self.tipo_sistema,
+            'rango_matriz': self.rango_matriz,
+            'rango_aumentada': self.rango_aumentada,
+            'columnas_pivote': [c + 1 for c in self.columnas_pivote],  # Base 1
+            'variables_libres': [v + 1 for v in self.variables_libres],  # Base 1
+            'num_variables_libres': len(self.variables_libres),
+            'es_consistente': self.rango_matriz == self.rango_aumentada,
+            'tiene_solucion_unica': self.tipo_sistema == "unico"
+        }

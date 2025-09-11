@@ -2,11 +2,7 @@ import numpy as np
 from typing import Tuple, List, Optional, Union
 
 class GaussEliminationMejorado:
-    """
-    Clase mejorada para resolver sistemas de ecuaciones lineales usando eliminación de Gauss.
-    Soporta matrices rectangulares (m×n donde m puede ser diferente de n).
-    Incluye seguimiento paso a paso del proceso de eliminación.
-    """
+   
     
     def __init__(self):
         self.steps = []  # Almacena los pasos de la eliminación
